@@ -279,6 +279,7 @@ class _PaymentPageState extends State<PaymentPage> {
     return [
       Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: PaymentForm(
           amountController: _amountController,
           phoneController: _phoneController,

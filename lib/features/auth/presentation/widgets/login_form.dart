@@ -39,11 +39,16 @@ class _LoginFormState extends State<LoginForm> {
     );
   }
 
-  Future<void> _showForgotPassword() {
-    return showDialog<void>(
+  Future<void> _showForgotPassword() async {
+    await showDialog<void>(
       context: context,
       builder: (_) =>
           ForgotPasswordDialog(authController: widget.authController),
+    );
+    // The last input gets the focus back, and its keyboard would cover the
+    // confirmation message.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => FocusManager.instance.primaryFocus?.unfocus(),
     );
   }
 
@@ -52,6 +57,7 @@ class _LoginFormState extends State<LoginForm> {
     final isBusy = widget.authController.isBusy;
     return Form(
       key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: AutofillGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

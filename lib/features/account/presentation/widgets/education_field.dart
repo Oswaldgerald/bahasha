@@ -36,14 +36,17 @@ class EducationField extends StatelessWidget {
     );
   }
 
+  bool get _isOlderAnswer =>
+      savedValue.isNotEmpty && !educationLevels.containsKey(savedValue);
+
   /// Education is stored as text, so an older answer stays selectable.
   Map<String, String> get _choices {
     return {
       '': 'Not provided · Haijajazwa',
-      if (savedValue.isNotEmpty) savedValue: savedValue,
       for (final MapEntry(key: level, value: swahili)
           in educationLevels.entries)
         level: '$level · $swahili',
+      if (_isOlderAnswer) savedValue: savedValue,
     };
   }
 }

@@ -170,6 +170,8 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
   Widget get _historyList {
     return _withSummary(
       list: _contributions,
+      // Weekly categories explain payment beside the weeks instead.
+      showPaymentHint: !_category.isWeekly,
       emptyMessage: const StateMessage(
         icon: Icons.receipt_long_rounded,
         title: 'No contributions recorded yet.',
@@ -184,11 +186,13 @@ class _CategoryDetailPageState extends State<CategoryDetailPage> {
     required PagedList<Object> list,
     required Widget emptyMessage,
     required IndexedWidgetBuilder itemBuilder,
+    bool showPaymentHint = true,
   }) {
     return PagedListView(
       header: CategorySummary(
         category: _category,
         paymentsAvailable: widget.paymentsAvailable,
+        showPaymentHint: showPaymentHint,
       ),
       itemCount: list.items.length,
       itemBuilder: itemBuilder,

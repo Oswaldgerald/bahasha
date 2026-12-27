@@ -9,7 +9,7 @@ import 'package:bahasha/features/auth/application/auth_controller.dart';
 import 'package:bahasha/features/auth/data/auth_service.dart';
 import 'package:bahasha/main.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -42,7 +42,7 @@ class FakeServer {
       throw http.ClientException('offline');
     }
     if (isRenewal) return _renew(request);
-    if (path == '/auth/token') return _tokens();
+    if (path == '/auth/token') return sessionEnded ? _rejected() : _tokens();
     final valid =
         request.headers['Authorization'] == 'Bearer access-$generation';
     return valid && !_accessExpired && !sessionEnded
@@ -201,6 +201,46 @@ void main() {
     expect(await broken.login('amina', 'secret-password'), isTrue);
     expect(broken.status, AuthStatus.signedIn);
     expect(await broken.refreshAccessToken(), 'access-1');
+  });
+
+  testWidgets('sign-in errors clear once the input is corrected', (
+    tester,
+  ) async {
+    storage.tokens = null;
+    await tester.pumpWidget(BahashaApp(authController: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in · Ingia'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter your username'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, 'amina');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter your username'), findsNothing);
+  });
+
+  testWidgets('the keyboard stays closed after a password reset', (
+    tester,
+  ) async {
+    storage.tokens = null;
+    await tester.pumpWidget(
+      BahashaApp(authController: AuthController(FakeAuthGateway())),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, 'wrong');
+    await tester.ensureVisible(find.textContaining('Forgot password?'));
+    await tester.tap(find.textContaining('Forgot password?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, 'a@example.test');
+    await tester.tap(find.text('Send link · Tuma'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset instructions sent.'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  test('a wrong password is explained in both languages', () async {
+    server.sessionEnded = true;
+    expect(await controller.login('amina', 'wrong'), isFalse);
+    expect(controller.errorMessage, contains('Wrong username'));
+    expect(controller.errorMessage, contains('si sahihi'));
   });
 
   Future<void> pumpApp(WidgetTester tester) async {

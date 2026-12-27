@@ -25,6 +25,9 @@ class AuthController extends ChangeNotifier {
   static const _restoreFailedMessage =
       'Your saved sign-in could not be opened. Please sign in again.\n'
       'Imeshindikana kufungua akaunti yako. Tafadhali ingia tena.';
+  static const _wrongCredentialsMessage =
+      'Wrong username, phone number or password.\n'
+      'Jina, namba ya simu au nenosiri si sahihi.';
   static const _signInFailedMessage =
       'Sign-in failed on this phone. Please retry.\n'
       'Imeshindikana kuingia. Jaribu tena.';
@@ -65,7 +68,9 @@ class AuthController extends ChangeNotifier {
       _setStatus(AuthStatus.signedIn);
       return true;
     } on ApiException catch (error) {
-      errorMessage = error.message;
+      errorMessage = error.isUnauthorized
+          ? _wrongCredentialsMessage
+          : error.message;
     } on FormatException {
       errorMessage = 'Bahasha returned an unexpected response. Please retry.';
     } on Exception catch (error) {

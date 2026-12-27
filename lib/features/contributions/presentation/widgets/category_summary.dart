@@ -10,10 +10,12 @@ class CategorySummary extends StatelessWidget {
     super.key,
     required this.category,
     required this.paymentsAvailable,
+    this.showPaymentHint = true,
   });
 
   final ContributionCategory category;
   final bool paymentsAvailable;
+  final bool showPaymentHint;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +36,10 @@ class CategorySummary extends StatelessWidget {
                     formatMoney(category.totalContributed),
                     style: textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 4),
-                  Text(_paymentHint, style: textTheme.bodySmall),
+                  if (showPaymentHint) ...[
+                    const SizedBox(height: 4),
+                    Text(_paymentHint, style: textTheme.bodySmall),
+                  ],
                 ],
               ),
             ),

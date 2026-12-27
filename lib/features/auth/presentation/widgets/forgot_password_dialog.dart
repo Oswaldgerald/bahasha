@@ -67,6 +67,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       title: const Text('Reset password · Badili nenosiri'),
       content: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

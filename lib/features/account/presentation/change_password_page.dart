@@ -113,6 +113,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             ),
             child: Form(
               key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               child: AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

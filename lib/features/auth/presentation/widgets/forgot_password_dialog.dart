@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/widgets/button_spinner.dart';
 import '../../../../core/widgets/notice_box.dart';
 import '../../../../core/widgets/status_tone.dart';
@@ -15,10 +16,14 @@ class ForgotPasswordDialog extends StatefulWidget {
 }
 
 class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
+  static const _retryMessage =
+      'The link could not be requested. Please retry.\n'
+      'Imeshindikana. Jaribu tena.';
+
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   bool _submitting = false;
-  bool _failed = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -31,7 +36,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _submitting = true;
-      _failed = false;
+      _error = null;
     });
     try {
       final message = await widget.authController.requestPasswordReset(
@@ -40,13 +45,19 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       messenger.showSnackBar(SnackBar(content: Text(message)));
+    } on ApiException catch (error) {
+      _showFailure(error.message);
     } on Exception {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _failed = true;
-      });
+      _showFailure(_retryMessage);
     }
+  }
+
+  void _showFailure(String message) {
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _error = message;
+    });
   }
 
   @override
@@ -77,12 +88,10 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
               ),
               validator: _validateEmail,
             ),
-            if (_failed) ...[
+            if (_error case final message?) ...[
               const SizedBox(height: 14),
-              const NoticeBox(
-                message:
-                    'The link could not be requested. Please retry.\n'
-                    'Imeshindikana. Jaribu tena.',
+              NoticeBox(
+                message: message,
                 tone: StatusTone.danger,
                 icon: Icons.error_outline_rounded,
               ),

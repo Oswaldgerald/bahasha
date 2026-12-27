@@ -1,5 +1,6 @@
 import 'package:bahasha/core/network/api_exception.dart';
 import 'package:bahasha/core/widgets/password_field.dart';
+import 'package:bahasha/features/account/domain/contact_profile.dart';
 import 'package:bahasha/features/account/domain/member_details.dart';
 import 'package:bahasha/features/auth/application/auth_controller.dart';
 import 'package:bahasha/main.dart';
@@ -22,6 +23,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 Future<void> _openAccount(
   WidgetTester tester, {
   FakeAuthGateway? auth,
+  FakeContactProfileGateway? contacts,
   FakeMemberDetailsGateway? details,
   FakeMemberDataGateway? members,
   FakePaymentGateway? payments,
@@ -30,6 +32,7 @@ Future<void> _openAccount(
     BahashaApp(
       authController: AuthController(auth ?? FakeAuthGateway()),
       memberDataGateway: members ?? FakeMemberDataGateway(),
+      contactProfileGateway: contacts ?? FakeContactProfileGateway(),
       memberDetailsGateway: details ?? FakeMemberDetailsGateway(),
       paymentGateway: payments ?? FakePaymentGateway(),
     ),
@@ -40,6 +43,12 @@ Future<void> _openAccount(
   await _tap(tester, find.text('Sign in · Ingia'));
   await _tap(tester, find.text(_accountTab).last);
 }
+
+const _contacts = 'Name, phone and email';
+const _save = 'Save changes · Hifadhi';
+final _profilePassword = find.byKey(const ValueKey('profile-password'));
+
+Finder _contact(ProfileField field) => find.byKey(ValueKey(field));
 
 Finder _field(DetailField field) => find.byKey(ValueKey(field));
 
@@ -122,6 +131,68 @@ void main() {
     await _tap(tester, find.byTooltip('Home · Nyumbani'));
     await _tap(tester, find.text('Discard · Acha'));
     expect(find.text(_welcome), findsOneWidget);
+  });
+
+  testWidgets('changes the name and phone without a password', (tester) async {
+    final contacts = FakeContactProfileGateway();
+    await _openAccount(tester, contacts: contacts);
+    await _tap(tester, find.text(_contacts));
+    await tester.enterText(_contact(ProfileField.fullName), ' Amina Juma ');
+    await tester.enterText(_contact(ProfileField.phoneNumber), '0711222333');
+    await tester.pumpAndSettle();
+    expect(_profilePassword, findsNothing);
+    await _tap(tester, find.text(_save));
+
+    expect(contacts.saves.single.$1, {
+      'full_name': 'Amina Juma',
+      'phone_number': '0711222333',
+    });
+    expect(contacts.saves.single.$2, isNull);
+    expect(find.text('Amina Juma'), findsOneWidget);
+    await _tap(tester, find.text('Home · Nyumbani').last);
+    expect(find.text('Welcome, Amina Juma'), findsOneWidget);
+  });
+
+  testWidgets('a new email needs the current password', (tester) async {
+    final contacts = FakeContactProfileGateway()
+      ..error = const ApiException(
+        code: 'VALIDATION_ERROR',
+        message: 'The profile could not be updated.',
+        statusCode: 422,
+        fields: {
+          'current_password': ['Enter your current password to change it.'],
+        },
+      );
+    await _openAccount(tester, contacts: contacts);
+    await _tap(tester, find.text(_contacts));
+    await tester.enterText(_contact(ProfileField.email), 'new@example.test');
+    await _tap(tester, find.text(_save));
+    expect(contacts.saves, isEmpty);
+
+    await tester.enterText(_profilePassword, 'wrong');
+    await _tap(tester, find.text(_save));
+    expect(find.textContaining('to change it.'), findsOneWidget);
+
+    contacts.error = null;
+    await tester.enterText(_profilePassword, 'secret-password');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text(_save));
+    expect(contacts.saves.last.$1, {'email': 'new@example.test'});
+    expect(contacts.saves.last.$2, 'secret-password');
+    expect(find.textContaining('Your details are saved'), findsOneWidget);
+  });
+
+  testWidgets('asks before unsaved contacts are lost', (tester) async {
+    final contacts = FakeContactProfileGateway();
+    await _openAccount(tester, contacts: contacts);
+    await _tap(tester, find.text(_contacts));
+    await tester.enterText(_contact(ProfileField.fullName), '');
+    await _tap(tester, find.text(_save));
+    expect(find.textContaining('Enter your full name'), findsOneWidget);
+    expect(contacts.saves, isEmpty);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard · Acha'), findsOneWidget);
   });
 
   testWidgets('changes the password', (tester) async {
@@ -236,6 +307,12 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _openAccount(tester);
+      await _tap(tester, find.text(_contacts));
+      await tester.enterText(_contact(ProfileField.email), 'new@example.test');
+      await _tap(tester, find.text(_save));
+      await _tap(tester, find.byTooltip('Home · Nyumbani'));
+      await _tap(tester, find.text('Discard · Acha'));
+      await _tap(tester, find.text(_accountTab).last);
       await _tap(tester, find.text('My details'));
       await _tap(tester, find.text('Save changes · Hifadhi'));
       await _enterPasswords(tester, next: 'short');

@@ -15,11 +15,13 @@ import 'widgets/member_header.dart';
 class LandingPage extends StatefulWidget {
   const LandingPage({
     super.key,
+    required this.memberName,
     required this.memberData,
     required this.paymentGateway,
     required this.onOpenAccount,
   });
 
+  final String memberName;
   final MemberDataGateway memberData;
   final PaymentGateway paymentGateway;
   final VoidCallback onOpenAccount;
@@ -100,13 +102,14 @@ class _LandingPageState extends State<LandingPage> {
             child: IconButton(
               tooltip: 'My account · Akaunti yangu',
               onPressed: widget.onOpenAccount,
-              icon: MemberAvatar(name: _bootstrap?.member.fullName ?? ''),
+              icon: MemberAvatar(name: widget.memberName),
             ),
           ),
         ],
       ),
       body: ContentWidth(
         child: _DashboardBody(
+          memberName: widget.memberName,
           data: _bootstrap,
           failed: _failed,
           onRefresh: _load,
@@ -119,12 +122,14 @@ class _LandingPageState extends State<LandingPage> {
 
 class _DashboardBody extends StatelessWidget {
   const _DashboardBody({
+    required this.memberName,
     required this.data,
     required this.failed,
     required this.onRefresh,
     required this.onCategorySelected,
   });
 
+  final String memberName;
   final MemberBootstrap? data;
   final bool failed;
   final Future<void> Function() onRefresh;
@@ -136,7 +141,11 @@ class _DashboardBody extends StatelessWidget {
     if (data != null) {
       return RefreshIndicator(
         onRefresh: onRefresh,
-        child: _DashboardList(data: data, onSelected: onCategorySelected),
+        child: _DashboardList(
+          memberName: memberName,
+          data: data,
+          onSelected: onCategorySelected,
+        ),
       );
     }
     if (!failed) return const Center(child: CircularProgressIndicator());
@@ -154,8 +163,13 @@ class _DashboardBody extends StatelessWidget {
 }
 
 class _DashboardList extends StatelessWidget {
-  const _DashboardList({required this.data, required this.onSelected});
+  const _DashboardList({
+    required this.memberName,
+    required this.data,
+    required this.onSelected,
+  });
 
+  final String memberName;
   final MemberBootstrap data;
   final void Function(MemberBootstrap, ContributionCategory) onSelected;
 
@@ -171,7 +185,7 @@ class _DashboardList extends StatelessWidget {
         28,
       ),
       children: [
-        MemberHeader(data: data),
+        MemberHeader(name: memberName, data: data),
         const SizedBox(height: 26),
         Text('Choose a contribution', style: textTheme.titleLarge),
         Text('Chagua aina ya sadaka', style: textTheme.bodySmall),

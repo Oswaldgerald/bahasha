@@ -29,6 +29,18 @@ class AuthSession {
   final String refreshToken;
   final AuthMember member;
 
+  AuthSession withMemberName(String fullName) {
+    return AuthSession(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      member: AuthMember(
+        id: member.id,
+        fullName: fullName,
+        approvalStatus: member.approvalStatus,
+      ),
+    );
+  }
+
   factory AuthSession.fromTokenResponse(Map<String, dynamic> json) {
     final accessToken = json['access_token']?.toString() ?? '';
     final refreshToken = json['refresh_token']?.toString() ?? '';

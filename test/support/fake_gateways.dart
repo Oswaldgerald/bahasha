@@ -1,5 +1,7 @@
 import 'package:bahasha/core/network/api_exception.dart';
+import 'package:bahasha/features/account/data/contact_profile_service.dart';
 import 'package:bahasha/features/account/data/member_details_service.dart';
+import 'package:bahasha/features/account/domain/contact_profile.dart';
 import 'package:bahasha/features/account/domain/member_details.dart';
 import 'package:bahasha/features/auth/data/auth_service.dart';
 import 'package:bahasha/features/auth/domain/auth_session.dart';
@@ -99,6 +101,31 @@ class FakeAuthGateway implements AuthGateway {
   @override
   Future<String> requestPasswordReset(String email) async {
     return 'Reset instructions sent.';
+  }
+}
+
+/// Applies the saved changes, unless [error] is set.
+class FakeContactProfileGateway implements ContactProfileGateway {
+  final values = {
+    'full_name': 'Amina Mushi',
+    'phone_number': '+255700000001',
+    'email': 'amina@example.test',
+  };
+  ApiException? error;
+  final saves = <(Map<String, String>, String?)>[];
+
+  @override
+  Future<ContactProfile> load() async => ContactProfile.fromJson(values);
+
+  @override
+  Future<ContactProfile> save(
+    Map<String, String> changes, {
+    String? currentPassword,
+  }) async {
+    saves.add((changes, currentPassword));
+    if (error case final error?) throw error;
+    values.addAll(changes);
+    return load();
   }
 }
 

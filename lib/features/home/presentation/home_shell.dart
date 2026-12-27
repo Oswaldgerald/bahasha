@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../account/data/contact_profile_service.dart';
 import '../../account/data/member_details_service.dart';
 import '../../account/presentation/account_page.dart';
 import '../../auth/application/auth_controller.dart';
@@ -13,12 +14,14 @@ class HomeShell extends StatefulWidget {
     super.key,
     required this.authController,
     required this.memberData,
+    required this.contactProfile,
     required this.memberDetails,
     required this.paymentGateway,
   });
 
   final AuthController authController;
   final MemberDataGateway memberData;
+  final ContactProfileGateway contactProfile;
   final MemberDetailsGateway memberDetails;
   final PaymentGateway paymentGateway;
 
@@ -52,12 +55,14 @@ class _HomeShellState extends State<HomeShell> {
           index: _tab,
           children: [
             LandingPage(
+              memberName: widget.authController.session?.member.fullName ?? '',
               memberData: widget.memberData,
               paymentGateway: widget.paymentGateway,
               onOpenAccount: () => _selectTab(_accountTab),
             ),
             AccountPage(
               authController: widget.authController,
+              contactProfile: widget.contactProfile,
               memberDetails: widget.memberDetails,
               onHome: _goHome,
             ),

@@ -11,7 +11,13 @@ class ApiException implements Exception {
   final int? statusCode;
   final Map<String, List<String>> fields;
 
-  bool get isUnauthorized => statusCode == 401;
+  static const _unauthorized = 401;
+  static const _forbidden = 403;
+
+  bool get isUnauthorized => statusCode == _unauthorized;
+
+  /// Whether the server refused the sign-in itself, unlike a network failure.
+  bool get endsSession => isUnauthorized || statusCode == _forbidden;
 
   @override
   String toString() => message;

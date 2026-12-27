@@ -6,8 +6,9 @@ import '../../../contributions/domain/member_data.dart';
 import '../../../contributions/presentation/contribution_ui.dart';
 
 class MemberHeader extends StatelessWidget {
-  const MemberHeader({super.key, required this.data});
+  const MemberHeader({super.key, required this.name, required this.data});
 
+  final String name;
   final MemberBootstrap data;
 
   @override
@@ -30,7 +31,7 @@ class MemberHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Welcome, ${data.member.fullName}',
+            'Welcome, $name',
             style: textTheme.titleLarge?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 4),

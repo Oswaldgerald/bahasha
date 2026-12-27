@@ -5,8 +5,10 @@ import '../../../core/constants/app_layout.dart';
 import '../../../core/widgets/content_width.dart';
 import '../../../core/widgets/member_avatar.dart';
 import '../../auth/application/auth_controller.dart';
+import '../data/contact_profile_service.dart';
 import '../data/member_details_service.dart';
 import 'change_password_page.dart';
+import 'contact_profile_page.dart';
 import 'member_details_page.dart';
 import 'widgets/logout_dialog.dart';
 
@@ -14,11 +16,13 @@ class AccountPage extends StatelessWidget {
   const AccountPage({
     super.key,
     required this.authController,
+    required this.contactProfile,
     required this.memberDetails,
     required this.onHome,
   });
 
   final AuthController authController;
+  final ContactProfileGateway contactProfile;
   final MemberDetailsGateway memberDetails;
   final VoidCallback onHome;
 
@@ -52,6 +56,20 @@ class AccountPage extends StatelessWidget {
             Card(
               child: Column(
                 children: [
+                  _AccountTile(
+                    icon: Icons.contact_phone_outlined,
+                    title: 'Name, phone and email',
+                    subtitle: 'Jina, simu na barua pepe',
+                    onTap: () => _open(
+                      context,
+                      ContactProfilePage(
+                        gateway: contactProfile,
+                        onNameSaved: authController.updateMemberName,
+                        onHome: onHome,
+                      ),
+                    ),
+                  ),
+                  const Divider(),
                   _AccountTile(
                     icon: Icons.badge_outlined,
                     title: 'My details',

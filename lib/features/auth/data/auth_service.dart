@@ -72,8 +72,9 @@ class AuthService implements AuthGateway {
         member: AuthMember.fromJson(profile),
       );
     } on ApiException catch (error) {
-      if (!error.isUnauthorized) rethrow;
-      return refreshSession();
+      if (error.isUnauthorized) return refreshSession();
+      await _forgetEndedSession(error);
+      rethrow;
     }
   }
 
@@ -95,10 +96,15 @@ class AuthService implements AuthGateway {
       final session = AuthSession.fromTokenResponse(payload);
       await _save(session);
       return session;
-    } on ApiException {
-      await _tokenStorage.clearTokens();
+    } on ApiException catch (error) {
+      await _forgetEndedSession(error);
       rethrow;
     }
+  }
+
+  /// Keeps the saved sign-in unless the server itself refused it.
+  Future<void> _forgetEndedSession(ApiException error) async {
+    if (error.endsSession) await _tokenStorage.clearTokens();
   }
 
   @override

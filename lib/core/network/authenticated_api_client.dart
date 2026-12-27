@@ -59,9 +59,15 @@ class AuthenticatedApiClient {
       return await request(token);
     } on ApiException catch (error) {
       if (!error.isUnauthorized) rethrow;
-      final refreshedToken = await _refreshAccessToken();
-      if (refreshedToken == null || refreshedToken.isEmpty) rethrow;
-      return request(refreshedToken);
+      final newToken = await _tokenAfter(token);
+      if (newToken == null || newToken.isEmpty) rethrow;
+      return request(newToken);
     }
+  }
+
+  /// Reuses a renewal that finished while the rejected request was running.
+  Future<String?> _tokenAfter(String rejectedToken) async {
+    final current = _accessToken();
+    return current == rejectedToken ? _refreshAccessToken() : current;
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/status_tone.dart';
 import '../domain/member_data.dart';
 
 final _amountFormat = NumberFormat.decimalPattern('en');
@@ -50,7 +51,7 @@ String weekStateLabel(String state) {
     'paid' => 'Paid · Imelipwa',
     'missing' => 'Missing · Haijalipwa',
     'upcoming' => 'Upcoming · Inakuja',
-    _ => 'Unavailable · Haipatikani',
+    _ => 'Not open · Haijafunguliwa',
   };
 }
 
@@ -63,12 +64,12 @@ String contributionStatusLabel(String status) {
   };
 }
 
-Color contributionStatusColor(String status) {
+StatusTone contributionStatusTone(String status) {
   return switch (status.toUpperCase()) {
-    'POSTED' => AppColors.success,
-    'PENDING' => AppColors.warning,
-    'REVERSED' => AppColors.error,
-    _ => AppColors.textSecondary,
+    'POSTED' => StatusTone.success,
+    'PENDING' => StatusTone.warning,
+    'REVERSED' => StatusTone.danger,
+    _ => StatusTone.neutral,
   };
 }
 
@@ -81,11 +82,11 @@ IconData contributionStatusIcon(String status) {
   };
 }
 
-Color weekStateColor(String state) {
+StatusTone weekStateTone(String state) {
   return switch (state) {
-    'paid' => AppColors.success,
-    'missing' => AppColors.warning,
-    'upcoming' => AppColors.info,
-    _ => AppColors.textSecondary,
+    'paid' => StatusTone.success,
+    'missing' => StatusTone.warning,
+    'upcoming' => StatusTone.info,
+    _ => StatusTone.neutral,
   };
 }

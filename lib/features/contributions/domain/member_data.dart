@@ -111,6 +111,12 @@ class ContributionCategory {
   final Money totalContributed;
   final Money? suggestedAmount;
 
+  bool get isWeekly => frequency == 'weekly';
+
+  /// Members pay in the app week by week, so only a weekly category that
+  /// accepts catch-up payments ever has a week they can open.
+  bool get acceptsAppPayments => paymentsEnabled && allowsCatchUp && isWeekly;
+
   factory ContributionCategory.fromJson(Map<String, dynamic> json) {
     final labels = _map(json['labels']);
     final guidance = _map(json['amount_guidance']);
@@ -159,6 +165,22 @@ class MemberBootstrap {
   final List<ContributionCategory> categories;
   final int unreadNotificationsCount;
   final MobileCapabilities capabilities;
+
+  /// Sum of every category's total, or null without categories to add up.
+  Money? get totalContributed {
+    if (categories.isEmpty) return null;
+    return Money(
+      amount: categories.fold(
+        0,
+        (sum, category) => sum + category.totalContributed.amount,
+      ),
+      currency: categories.first.totalContributed.currency,
+    );
+  }
+
+  ContributionCategory? categoryById(String id) {
+    return categories.where((category) => category.id == id).firstOrNull;
+  }
 
   factory MemberBootstrap.fromJson(Map<String, dynamic> json) {
     return MemberBootstrap(

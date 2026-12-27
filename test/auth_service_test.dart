@@ -86,4 +86,39 @@ void main() {
     await expectLater(service.logout(), throwsA(isA<Exception>()));
     expect(storage.tokens, isNull);
   });
+
+  test('a password change stores the renewed tokens', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/auth/password/change');
+      expect(request.headers['Authorization'], 'Bearer access-token');
+      expect(jsonDecode(request.body), {
+        'current_password': 'old-password',
+        'new_password': 'new-password',
+      });
+      return http.Response(
+        jsonEncode({
+          'access_token': 'new-access-token',
+          'refresh_token': 'new-refresh-token',
+          'member': {'id': 'member-id'},
+        }),
+        200,
+      );
+    });
+    final storage = MemoryTokenStorage();
+    final service = AuthService(
+      apiClient: ApiClient(
+        baseUrl: 'http://localhost:8000/api/v1',
+        httpClient: client,
+      ),
+      tokenStorage: storage,
+    );
+
+    await service.changePassword(
+      accessToken: 'access-token',
+      currentPassword: 'old-password',
+      newPassword: 'new-password',
+    );
+    expect(storage.tokens?.accessToken, 'new-access-token');
+    expect(storage.tokens?.refreshToken, 'new-refresh-token');
+  });
 }

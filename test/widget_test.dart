@@ -31,6 +31,13 @@ class FakeAuthGateway implements AuthGateway {
   Future<void> logout() async {}
 
   @override
+  Future<AuthSession> changePassword({
+    required String accessToken,
+    required String currentPassword,
+    required String newPassword,
+  }) => login('', '');
+
+  @override
   Future<String> requestPasswordReset(String email) async {
     return 'Reset instructions sent.';
   }

@@ -38,6 +38,20 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> patchJson(
+    String path, {
+    required Map<String, dynamic> body,
+    String? accessToken,
+  }) async {
+    return _send(
+      () => _httpClient.patch(
+        _uri(path),
+        headers: _headers(accessToken),
+        body: jsonEncode(body),
+      ),
+    );
+  }
+
   Uri _uri(String path) {
     final normalizedPath = path.startsWith('/') ? path.substring(1) : path;
     return Uri.parse('${_baseUrl.toString()}/$normalizedPath');

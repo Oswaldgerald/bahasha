@@ -72,6 +72,31 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Changes the password and keeps this device signed in with new tokens.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final token = session?.accessToken ?? '';
+    try {
+      session = await _gateway.changePassword(
+        accessToken: token,
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    } on ApiException catch (error) {
+      if (!error.isUnauthorized) rethrow;
+      final refreshedToken = await refreshAccessToken();
+      if (refreshedToken == null) rethrow;
+      session = await _gateway.changePassword(
+        accessToken: refreshedToken,
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    }
+    notifyListeners();
+  }
+
   Future<String> requestPasswordReset(String email) {
     return _gateway.requestPasswordReset(email);
   }

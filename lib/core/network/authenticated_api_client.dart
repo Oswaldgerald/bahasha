@@ -35,6 +35,15 @@ class AuthenticatedApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> patchJson(
+    String path, {
+    required Map<String, dynamic> body,
+  }) {
+    return _withRefresh(
+      (token) => _apiClient.patchJson(path, accessToken: token, body: body),
+    );
+  }
+
   Future<Map<String, dynamic>> _withRefresh(
     Future<Map<String, dynamic>> Function(String token) request,
   ) async {

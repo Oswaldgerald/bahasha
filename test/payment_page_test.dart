@@ -90,24 +90,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('continue-payment')));
     await tester.pump();
     expect(gateway.statusCalls, 0);
-    expect(
-      tester
-          .widget<TextField>(
-            find.descendant(
-              of: find.byKey(const ValueKey('payment-amount')),
-              matching: find.byType(TextField),
-            ),
-          )
-          .enabled,
-      isFalse,
-    );
+    // The form makes way for the request's status, so it can't be edited or
+    // sent twice while the member approves the prompt.
+    expect(find.byKey(const ValueKey('payment-amount')), findsNothing);
+    expect(find.byKey(const ValueKey('continue-payment')), findsNothing);
+    expect(find.text('Confirm on your phone'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     expect(gateway.createCalls, 1);
     expect(gateway.statusCalls, 1);
-    await tester.drag(find.byType(ListView), const Offset(0, 900));
-    await tester.pumpAndSettle();
     expect(find.textContaining('Payment successful'), findsOneWidget);
     expect(find.text('Done · Maliza'), findsOneWidget);
   });

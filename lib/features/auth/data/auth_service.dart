@@ -12,6 +12,11 @@ abstract class AuthGateway {
   Future<AuthSession> refreshSession();
   Future<void> logout();
   Future<String> requestPasswordReset(String email);
+  Future<AuthSession> changePassword({
+    required String accessToken,
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 class AuthService implements AuthGateway {
@@ -119,6 +124,23 @@ class AuthService implements AuthGateway {
     );
     return payload['message']?.toString() ??
         'If the account exists, password reset instructions have been sent.';
+  }
+
+  /// The server ends every mobile session and returns new tokens for this one.
+  @override
+  Future<AuthSession> changePassword({
+    required String accessToken,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final payload = await _apiClient.postJson(
+      '/auth/password/change',
+      accessToken: accessToken,
+      body: {'current_password': currentPassword, 'new_password': newPassword},
+    );
+    final session = AuthSession.fromTokenResponse(payload);
+    await _save(session);
+    return session;
   }
 
   Future<void> _save(AuthSession session) {
